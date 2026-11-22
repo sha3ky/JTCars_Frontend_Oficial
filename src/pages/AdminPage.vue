@@ -331,23 +331,31 @@
                      </div>
 
                      <!-- Imágenes -->
-                     <div class="luxe-row">
-                        <q-file
-                           v-model="nuevaImagen"
-                           label="Añadir imagen"
-                           dense
-                           accept="image/*"
-                           max-files="1"
-                           class="luxe-input luxe-file"
-                           filled
-                           borderless
-                        >
-                           <template v-slot:prepend>
-                              <q-icon name="image" class="luxe-file-icon" />
-                           </template>
-                        </q-file>
+                     <div class="row q-col-gutter-md">
+                        <div class="luxe-row col-12 col-md-8">
+                           <q-file
+                              v-model="nuevaImagen"
+                              label="Añadir imagen"
+                              dense
+                              accept="image/*"
+                              max-files="1"
+                              class="luxe-input luxe-file"
+                              filled
+                              borderless
+                           >
+                              <template v-slot:prepend>
+                                 <q-icon name="image" class="luxe-file-icon" />
+                              </template>
+                           </q-file>
+                        </div>
+                        <div class="col-12 col-md-4">
+                           <q-toggle
+                              v-model="procesarImagen"
+                              color="yellow"
+                              label="Imagen sin fondo"
+                           />
+                        </div>
                      </div>
-
                      <div class="luxe-images-grid">
                         <div
                            v-for="(image, index) in imagenesArray"
@@ -1170,6 +1178,7 @@ export default defineComponent({
    data() {
       return {
          link: apiLink,
+         procesarImagen: false,
          anadirImagenDialog: false,
          dialogCoches: false,
          showInputUser: false,
