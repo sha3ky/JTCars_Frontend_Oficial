@@ -1620,7 +1620,7 @@ export default defineComponent({
 
       async deleteCar() {
          let respuesta = await deleteCar(this.datosCoches.id);
-         if (respuesta) console.log(respuesta);
+
          this.resetDataCar();
          this.dialogCoches = false;
          await this.reloadData();
@@ -1632,7 +1632,7 @@ export default defineComponent({
 
       resetDataCar() {
          this.dialogCoches = true;
-         this.newCar = true;
+
          this.datosCoches = {};
          this.imagenesArray = [];
          this.existPdf = null;
