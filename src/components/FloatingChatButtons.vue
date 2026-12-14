@@ -6,7 +6,7 @@
          dense
          size="md"
          type="a"
-         class="whatsapp-btn"
+         v-if="phoneNumber" class="whatsapp-btn"
          icon="chat"
          :href="whatsappUrl"
          target="_blank"
@@ -17,24 +17,6 @@
          </q-tooltip>
       </q-btn>
 
-      <!-- Telegram (opcional) -->
-      <!--
-      <q-btn
-         round
-         dense
-         size="md"
-         type="a"
-         class="telegram-btn"
-         icon="telegram"
-         :href="telegramUrl"
-         target="_blank"
-         rel="noopener noreferrer"
-      >
-         <q-tooltip anchor="top middle" self="bottom middle" class="bg-blue-9">
-            Contactar por Telegram
-         </q-tooltip>
-      </q-btn>
-      -->
    </div>
 </template>
 
@@ -47,11 +29,7 @@ export default defineComponent({
    props: {
       phoneNumber: {
          type: String,
-         default: "34722411324",
-      },
-      telegramUser: {
-         type: String,
-         default: "JTCars",
+         default: "",
       },
       whatsappMessage: {
          type: String,
@@ -67,13 +45,8 @@ export default defineComponent({
          return `https://wa.me/${props.phoneNumber}?text=${encodedMessage}`;
       });
 
-      const telegramUrl = computed(() => {
-         return `https://t.me/${props.telegramUser}`;
-      });
-
       return {
          whatsappUrl,
-         telegramUrl,
          number,
       };
    },

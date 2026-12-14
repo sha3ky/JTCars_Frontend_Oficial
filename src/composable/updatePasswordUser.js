@@ -1,35 +1,13 @@
-import axios from "axios";
+import api from "./privateApi";
 import apiLink from "./apiLink";
+import store from "../store";
 
-let link = apiLink;
-const accessToken = sessionStorage.getItem("access_token");
-
-const updatePasswordUser = async (oldPass, newPass) => {
+export default async function updatePasswordUser(current_password, new_password) {
    try {
-      const response = await axios.post(
-         `${link}api/changePassword`,
-         {
-            current_password: oldPass,
-            new_password: newPass,
-         },
-         {
-            headers: {
-               Authorization: `Bearer ${accessToken}`, // Include the access token in the headers
-            },
-         }
-      );
-      console.log(response); // Log the response for debugging
-
-      if (response.status == 200) {
-         return true;
-      } else {
-         console.log("Invalid credentials");
-      }
-   } catch (error) {
-      console.error("updatePassword error:", error);
-      // return { success: false, message: "An error occurred" };
+      await api.post(`${apiLink}api/changePassword`, { current_password, new_password });
+      store.commit("clearSessionData");
+      return true;
+   } catch {
       return false;
    }
-};
-
-export default updatePasswordUser;
+}

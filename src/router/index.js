@@ -1,3 +1,4 @@
+import store from '../store'
 import { route } from 'quasar/wrappers'
 import { createRouter, createMemoryHistory, createWebHistory, createWebHashHistory } from 'vue-router'
 import routes from './routes'
@@ -26,5 +27,18 @@ export default route(function (/* { store, ssrContext } */) {
     history: createHistory(process.env.VUE_ROUTER_BASE)
   })
 
+  Router.beforeEach((to, from) => {
+    if (to.meta.requiresAuth && !store.state.access_token) {
+      return { name: 'principal-coches', query: { tienda: from.query.tienda } }
+    }
+    if (from.query.tienda && !to.query.tienda) {
+      return { path: to.path, query: { ...to.query, tienda: from.query.tienda }, hash: to.hash }
+    }
+  })
+  store.watch(state => state.refresh_token, (token, old) => {
+    if (old && old !== token && Router.currentRoute.value.meta.requiresAuth) {
+      Router.replace({ name: 'principal-coches' })
+    }
+  })
   return Router
 })

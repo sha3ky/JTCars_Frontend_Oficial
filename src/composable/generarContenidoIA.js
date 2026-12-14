@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios from "./privateApi";
 import apiLink from "./apiLink";
 
 const link = apiLink;

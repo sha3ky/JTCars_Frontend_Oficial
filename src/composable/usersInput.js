@@ -13,7 +13,6 @@
 //       users = response.data;
 //       console.log("Data received:", users);
 //    } catch (error) {
-//       console.error("Error fetching data:", error);
 
 //    }
 //    return users;
@@ -42,14 +41,13 @@ const insertUser = async (name, email, password) => {
       //    ] = `Token ${response.data.key}`; // Set default header for future axios requests
       // }
 
-      if (response.status == 200) {
+      if (response.status === 201) {
          return true;
       } else {
          return false;
       }
    } catch (error) {
-      console.error("User creation error:", error);
-      return { error: "An error occurred while creating the user." };
+      return false;
    }
 };
 

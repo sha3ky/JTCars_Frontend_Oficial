@@ -47,13 +47,7 @@
                   </q-list>
                </q-menu>
             </q-btn>
-            <q-img
-               height="70px"
-               width="108px"
-               src="/logo.png"
-               v-if="$q.screen.width > 600"
-            >
-            </q-img>
+            <q-icon name="directions_car" size="38px" color="white" />
             <q-separator
                vertical
                inset

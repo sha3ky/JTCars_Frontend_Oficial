@@ -48,7 +48,7 @@
                      <span class="luxe-dot"></span>
                   </div>
                   <h2 class="luxe-title">
-                     En <em>JTCars</em> nos tomamos en serio su satisfacción
+                     En <NombreTienda /> nos tomamos en serio su satisfacción
                   </h2>
                   <p class="luxe-lead">
                      Estamos comprometidos a brindarle no solo un coche, sino
@@ -771,6 +771,7 @@
 
 import { authMixin } from "../mixins/authMixin";
 import Footer_Layout from "src/layouts/Footer_Layout.vue";
+import NombreTienda from "src/components/NombreTienda.vue";
 import { defineComponent, ref, onMounted, computed } from "vue";
 import { useQuasar, Notify } from "quasar";
 import { useRouter } from "vue-router";
@@ -785,6 +786,7 @@ export default defineComponent({
    mixins: [authMixin],
 
    components: {
+      NombreTienda,
       InputUser,
       loginUser,
       Footer_Layout,
@@ -846,7 +848,7 @@ export default defineComponent({
          });
       };
 
-      const onSubmit = () => {
+      const onSubmit = async () => {
          if (!toggleAcept.value) {
             mensaje("Debes aceptar los términos y condiciones", "red");
             return;
@@ -889,11 +891,12 @@ export default defineComponent({
             notifications: true,
          };
 
-         const datosEnviados = contactUser(objetoBBDD);
+         const datosEnviados = await contactUser(objetoBBDD, router.currentRoute.value.query.tienda);
          if (datosEnviados) {
             mensaje("Datos guardados", "green");
          } else {
-            mensaje("Error al guardadr los datos", "red");
+            mensaje("No se pudo enviar la solicitud", "red");
+            return;
          }
          formData.value = {
             textareaModel: "",

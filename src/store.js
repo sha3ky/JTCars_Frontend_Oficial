@@ -68,25 +68,22 @@ const store = createStore({
 
       // 🚶‍♂️ Acción: "¡Usuario quiere salir!"
       async logout({ commit, state }) {
+         const { access_token, refresh_token } = state;
+         commit("clearSessionData");
+         if (!access_token || !refresh_token) return;
          try {
-            // 📡 "Hola servidor, este usuario se va"
-            await axios.post(
-               `${apiLink}api/logout/`,
-               {
-                  refresh_token: state.refresh_token,
-               },
-               {
-                  headers: {
-                     Authorization: `Bearer ${state.access_token}`,
-                  },
-               }
-            );
-         } catch (error) {
-            // 😅 "Ups, el servidor no contesta... pero igual lo echo"
-            console.error("Logout API error:", error);
-         } finally {
-            // 🧹 "Limpien todo, se fue el cliente"
-            commit("clearSessionData");
+            const revoke = (token) => axios.post(`${apiLink}api/logout/`, { refresh_token }, {
+               headers: { Authorization: `Bearer ${token}` },
+            });
+            try {
+               await revoke(access_token);
+            } catch (error) {
+               if (error.response?.status !== 401) throw error;
+               const { data } = await axios.post(`${apiLink}api/renovar/`, { refresh: refresh_token });
+               await revoke(data.access);
+            }
+         } catch {
+            console.warn("No se pudo confirmar la revocación de la sesión.");
          }
       },
    },

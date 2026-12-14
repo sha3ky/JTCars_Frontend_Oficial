@@ -111,6 +111,7 @@ const routes = [
    },
    {
       path: "/usuarioPage",
+      meta: { requiresAuth: true },
       name: "usuario-page",
       component: usuarioPageVue,
    },

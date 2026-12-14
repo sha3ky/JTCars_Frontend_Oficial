@@ -13,7 +13,7 @@
               HERO CINEMATOGRÁFICO
               ============================================================ -->
          <section class="hero-container">
-            <q-img src="/backPrincipal.jpg" class="hero-image" alt="jt Logo">
+            <q-img src="/backPrincipal.jpg" class="hero-image" alt="Concesionario">
                <!-- Overlay degradado -->
                <div class="hero-overlay absolute-full"></div>
 
@@ -26,7 +26,7 @@
                      </div>
                      <h1 class="hero-title">
                         Bienvenido a
-                        <span class="hero-title-accent">JTCars</span>
+                        <NombreTienda />
                      </h1>
                      <p class="hero-subtitle">Tu concesionario de confianza</p>
                      <div class="hero-actions q-mt-lg">
@@ -332,26 +332,6 @@
    margin: 0;
    letter-spacing: -0.5px;
    text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6);
-}
-
-.hero-title-accent {
-   display: inline-block;
-   background: linear-gradient(135deg, #64b5f6 0%, #ff9800 100%);
-   -webkit-background-clip: text;
-   background-clip: text;
-   -webkit-text-fill-color: transparent;
-   animation: hueShift 6s ease-in-out infinite;
-   background-size: 200% 200%;
-}
-
-@keyframes hueShift {
-   0%,
-   100% {
-      background-position: 0% 50%;
-   }
-   50% {
-      background-position: 100% 50%;
-   }
 }
 
 .hero-subtitle {
@@ -957,7 +937,6 @@
 @media (prefers-reduced-motion: reduce) {
    .hero-image,
    .hero-text,
-   .hero-title-accent,
    .waviy span,
    .car-card,
    .scroll-indicator {
@@ -969,6 +948,7 @@
 
 <script>
 import Footer_Layout from "src/layouts/Footer_Layout.vue";
+import NombreTienda from "src/components/NombreTienda.vue";
 import { defineComponent, ref } from "vue";
 import { useQuasar, Notify } from "quasar";
 import InputUser from "components/InputUser.vue"; //
@@ -1014,7 +994,12 @@ export default defineComponent({
    },
    async mounted() {
       // ⏬ Carga de datos asincrónica
-      this.allData = await getAllData();
+      try {
+         this.allData = await getAllData(this.$route.query.tienda);
+      } catch {
+         this.allData = [];
+         Notify.create({ type: "negative", message: "No se pudo abrir el catálogo de la tienda." });
+      }
       console.log("this.allData / mounted", this.allData);
       if (this.allData.length !== 0) {
          this.repartirData(this.allData);
@@ -1155,6 +1140,7 @@ export default defineComponent({
    },
 
    components: {
+      NombreTienda,
       InputUser,
       loginUser,
       MyCarousel,

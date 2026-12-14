@@ -3,7 +3,7 @@ import apiLink from "./apiLink";
 
 const link = apiLink;
 
-const contactUser = async (objeto) => {
+const contactUser = async (objeto, tienda) => {
    try {
       // Send a POST request to register the user
       const response = await axios.post(`${link}api/contactUser/`, {
@@ -12,7 +12,7 @@ const contactUser = async (objeto) => {
          telefono: objeto.mobileNumber,
          mensaje: objeto.textareaModel,
          notifications: objeto.notificaciones,
-      });
+      }, { params: { tienda } });
 
       if (response.status == 201) {
          return true;
@@ -20,8 +20,7 @@ const contactUser = async (objeto) => {
          return false;
       }
    } catch (error) {
-      console.error("user contact :", error);
-      return { error: "An error occurred from contactUser function." };
+      return false;
    }
 };
 

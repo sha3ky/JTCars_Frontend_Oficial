@@ -39,6 +39,7 @@
                >
                   <q-tab name="coches" label="Garaje" class="luxe-tab" />
                   <q-tab name="personas" label="Interesados" class="luxe-tab" />
+                  <q-tab name="estilo" label="Estilo" class="luxe-tab" />
                </q-tabs>
 
                <div class="luxe-tab-separator" aria-hidden="true"></div>
@@ -48,47 +49,14 @@
                        PANEL: COCHES
                        ============================================================ -->
                   <q-tab-panel name="coches" class="luxe-panel">
-                     <div class="luxe-panel__actions">
-                        <q-btn
-                           @click="resetDataCar"
-                           no-caps
-                           unelevated
-                           class="luxe-btn luxe-btn--primary"
-                           icon="add"
-                           label="Añadir Coche"
-                        />
-                     </div>
-
-                     <div class="luxe-table-wrapper">
-                        <q-table
-                           title="Garaje"
-                           :rows="rowsCoches"
-                           :columns="columnsCoches"
-                           row-key="matricula"
-                           @row-click="handleCarRowClick"
-                           dense
-                           :rows-per-page="25"
-                           :filter="filterCoches"
-                           class="luxe-table"
-                           flat
-                           bordered
-                        >
-                           <template v-slot:top-right>
-                              <q-input
-                                 borderless
-                                 dense
-                                 debounce="300"
-                                 v-model="filterCoches"
-                                 placeholder="Buscar coche"
-                                 class="luxe-search"
-                              >
-                                 <template v-slot:append>
-                                    <q-icon name="search" />
-                                 </template>
-                              </q-input>
-                           </template>
-                        </q-table>
-                     </div>
+                     <InventarioGaraje
+                        :coches="rowsCoches"
+                        :error="garageError"
+                        @reintentar="reloadData"
+                        @nuevo="resetDataCar"
+                        @editar="abrirEditar"
+                        @eliminar="confirmDeleteCar"
+                     />
                   </q-tab-panel>
 
                   <!-- ============================================================
@@ -130,14 +98,17 @@
                         </q-table>
                      </div>
                   </q-tab-panel>
+                  <q-tab-panel name="estilo" class="luxe-panel">
+                     <EstiloTienda />
+                  </q-tab-panel>
                </q-tab-panels>
             </section>
 
             <!-- ============================================================
                  DIÁLOGO COCHES
                  ============================================================ -->
-            <q-dialog v-model="dialogCoches" persistent>
-               <q-card class="luxe-dialog">
+            <q-dialog v-model="dialogCoches" :maximized="$q.screen.lt.md" persistent>
+               <q-card class="luxe-dialog vehicle-editor">
                   <div class="luxe-dialog__top-line" aria-hidden="true"></div>
                   <div class="luxe-dialog__glow" aria-hidden="true"></div>
 
@@ -334,7 +305,8 @@
                      <div class="row q-col-gutter-md">
                         <div class="luxe-row col-12 col-md-8">
                            <q-file
-                              v-model="nuevaImagen"
+                              :disable="procesandoFotos"
+                        v-model="nuevaImagen"
                               label="Añadir imagen"
                               dense
                               accept="image/*"
@@ -349,44 +321,25 @@
                            </q-file>
                         </div>
                         <div class="col-12 col-md-4">
-                           <q-toggle
-                              v-model="procesarImagen"
-                              color="yellow"
-                              label="Imagen sin fondo"
-                           />
+                           <q-file v-model="inputPdf" accept=".pdf,application/pdf" dense filled
+                                   class="luxe-input" :label="existPdf ? 'Sustituir PDF' : 'Añadir PDF'">
+                              <template #append v-if="existPdf">
+                                 <q-btn flat round icon="delete_outline" aria-label="Quitar PDF"
+                                        @click.stop.prevent="deletePdf" />
+                              </template>
+                           </q-file>
                         </div>
                      </div>
-                     <div class="luxe-images-grid">
-                        <div
-                           v-for="(image, index) in imagenesArray"
-                           :key="index"
-                           class="luxe-image-card"
-                        >
-                           <q-img
-                              :src="image.ruta"
-                              class="luxe-image-preview"
-                              fit="cover"
-                           />
-                           <div class="luxe-image-actions">
-                              <q-btn
-                                 flat
-                                 round
-                                 dense
-                                 @click="modImg(image)"
-                                 icon="edit"
-                                 class="luxe-icon-btn"
-                              />
-                              <q-btn
-                                 flat
-                                 round
-                                 dense
-                                 @click="deleteImage(image)"
-                                 icon="delete"
-                                 class="luxe-icon-btn luxe-icon-btn--danger"
-                              />
-                           </div>
-                        </div>
-                     </div>
+                     <!-- Solo se publica la versión que se ve al guardar. -->
+                     <RecorteFotos
+                        v-if="dialogCoches"
+                        :fotos="imagenesArray"
+                        :media-id="datosCoches.media_files"
+                        @editar="modImg"
+                        @eliminar="deleteImage"
+                        @cambiar="actualizarFoto"
+                        @ocupado="procesandoFotos = $event"
+                     />
                   </q-card-section>
 
                   <q-card-actions class="luxe-dialog__actions">
@@ -394,7 +347,8 @@
                         v-if="!newCar"
                         label="Eliminar"
                         icon="delete_outline"
-                        @click="confirmDeleteCar"
+                        :disable="procesandoFotos"
+                        @click="confirmDeleteCar(datosCoches)"
                         no-caps
                         flat
                         class="luxe-btn luxe-btn--danger"
@@ -402,13 +356,15 @@
                      <q-space />
                      <q-btn
                         label="Cancelar"
+                        :disable="procesandoFotos"
                         @click="cancelInputCarDialog"
                         no-caps
                         flat
                         class="luxe-btn luxe-btn--ghost"
                      />
                      <q-btn
-                        label="Aceptar"
+                        label="Guardar"
+                        :disable="procesandoFotos"
                         @click="aceptarCambios"
                         no-caps
                         unelevated
@@ -445,6 +401,8 @@
                   <q-card-section class="luxe-dialog__body">
                      <q-file
                         v-model="inputImagen"
+                        accept="image/*"
+                        @update:model-value="sustituirFoto"
                         label="Seleccionar imagen"
                         filled
                         borderless
@@ -1064,42 +1022,6 @@ body.body--dark {
 /* ============================================================
    IMÁGENES
    ============================================================ */
-.luxe-images-grid {
-   display: grid;
-   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-   gap: 12px;
-   margin-top: 8px;
-}
-
-.luxe-image-card {
-   position: relative;
-   border-radius: 8px;
-   overflow: hidden;
-   border: 1px solid rgba(212, 175, 55, 0.3);
-   background: rgba(0, 0, 0, 0.3);
-   transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.luxe-image-card:hover {
-   border-color: #d4af37;
-   transform: translateY(-2px);
-   box-shadow: 0 8px 24px rgba(212, 175, 55, 0.3);
-}
-
-.luxe-image-preview {
-   width: 100%;
-   height: 80px;
-   display: block;
-}
-
-.luxe-image-actions {
-   display: flex;
-   justify-content: center;
-   gap: 4px;
-   padding: 4px;
-   background: rgba(0, 0, 0, 0.4);
-}
-
 .luxe-icon-btn {
    color: #d4af37 !important;
    transition: all 0.3s ease;
@@ -1141,9 +1063,60 @@ body.body--dark {
    transform: translateY(101%);
    transition: transform 0;
 }
+
+.vehicle-editor .luxe-dialog__body { min-height: 0; overscroll-behavior: contain; }
+.vehicle-editor .luxe-dialog__header,
+.vehicle-editor .luxe-dialog__actions { flex-shrink: 0; }
+.vehicle-editor .luxe-dialog__actions {
+   border-top: 1px solid #ffffff20;
+   padding: 14px 22px calc(14px + env(safe-area-inset-bottom));
+   background: #101923;
+   flex-wrap: nowrap;
+}
+.vehicle-editor .luxe-dialog__actions .q-btn { min-height: 44px; }
+.vehicle-editor .luxe-btn--danger { color: #ff9999; }
+.vehicle-editor .luxe-btn--primary { background: #e6c877; color: #101923; }
+.vehicle-editor .luxe-row > * { min-width: 0; }
+@media (max-width: 1023px) {
+   .admin-page { padding: 22px 14px 68px; }
+   .admin-hero { margin-bottom: 20px; }
+   .luxe-panel { padding: 16px !important; }
+   .vehicle-editor.luxe-dialog {
+      max-height: 100dvh;
+      max-width: 100vw;
+      border-radius: 0;
+      border: none;
+   }
+   .vehicle-editor .luxe-dialog__header { padding: 14px 16px; }
+   .vehicle-editor .luxe-dialog__title { font-size: 24px; }
+   .vehicle-editor .luxe-row--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+   .admin-page { padding: 18px 8px 70px; }
+   .admin-hero__eyebrow { display: none; }
+   .admin-hero { margin-bottom: 14px; }
+   .admin-hero__title { font-size: 30px; }
+   .admin-card { padding-bottom: 0; }
+   .luxe-panel { padding: 12px !important; }
+   .luxe-tabs :deep(.q-tab) { padding: 0 6px; min-height: 46px; }
+   .luxe-tabs :deep(.q-tab__label) { font-size: 11px; letter-spacing: 0.4px; }
+   .vehicle-editor .luxe-row--2, .vehicle-editor .luxe-row--3 { grid-template-columns: minmax(0,1fr); gap: 16px; }
+   .vehicle-editor .luxe-dialog__actions { padding: 10px 8px calc(10px + env(safe-area-inset-bottom)); }
+   .vehicle-editor .luxe-dialog__actions .q-btn {
+      padding: 8px; font-size: 13px; letter-spacing: 0; text-transform: none;
+   }
+   .vehicle-editor .luxe-dialog__actions :deep(.q-icon) { margin-right: 3px; }
+   .vehicle-editor :deep(.q-field__native) { font-size: 16px; }
+}
+@media (max-width: 359px) {
+   .vehicle-editor .luxe-dialog__actions :deep(.q-icon) { display: none; }
+}
 </style>
 
 <script>
+import RecorteFotos from "src/components/RecorteFotos.vue";
+import InventarioGaraje from "src/components/InventarioGaraje.vue";
+import EstiloTienda from "src/components/EstiloTienda.vue";
 import Footer_Layout from "src/layouts/Footer_Layout.vue";
 import { defineComponent, ref, computed } from "vue";
 import store from "../../src/store";
@@ -1151,12 +1124,11 @@ import ContactoDirecto from "../components/ContactoDirecto.vue";
 import InputUser from "components/InputUser.vue";
 import loginUser from "src/components/loginUser.vue";
 import { Notify } from "quasar";
-import getAllData from "src/composable/loadAllData";
+import { getGarage } from "src/composable/loadAllData";
 import getAllusers from "src/composable/getUsersContact";
 import deleteCar from "src/composable/deleteCar";
 import HeaderLayout from "components/HeaderComponent.vue";
 import updateTables from "src/composable/updatetableCocheMedia";
-import convertFileToBase64 from "src/composable/convertirFileBase64";
 import insertCocheNuevo from "src/composable/insertarCocheNuevo";
 import generarContenidoIA from "src/composable/generarContenidoIA";
 import { colorsEn_Es } from "src/composable/translateColorEn_Es";
@@ -1178,7 +1150,7 @@ export default defineComponent({
    data() {
       return {
          link: apiLink,
-         procesarImagen: false,
+         procesandoFotos: false,
          anadirImagenDialog: false,
          dialogCoches: false,
          showInputUser: false,
@@ -1186,81 +1158,8 @@ export default defineComponent({
          userId: null,
          modelSelectedMenu: ref("coches"),
          tab: "coches",
-         columnsCoches: [
-            {
-               name: "matricula",
-               required: true,
-               label: "Matricula",
-               align: "center",
-               sortable: true,
-               field: "matricula",
-            },
-            {
-               name: "marca",
-               align: "center",
-               label: "Marca",
-               field: "marca",
-               sortable: true,
-            },
-            {
-               name: "modelo",
-               label: "Modelo",
-               field: "modelo",
-               sortable: true,
-               align: "center",
-            },
-            { name: "ano", label: "Año", field: "ano", align: "center" },
-            { name: "km", label: "KM", field: "km", align: "center" },
-            {
-               name: "descripcion",
-               label: "Descripcion",
-               field: "descripcion",
-               align: "center",
-            },
-            {
-               name: "etiqueta",
-               label: "Etiqueta",
-               field: "etiqueta",
-               sortable: true,
-               align: "center",
-            },
-            {
-               name: "tipo",
-               label: "Tipo",
-               field: "tipo",
-               sortable: true,
-               align: "center",
-            },
-            {
-               name: "promocion",
-               label: "Promocion",
-               field: "promocion",
-               sortable: true,
-               align: "center",
-            },
-            {
-               name: "combustible",
-               label: "Combustible",
-               field: "combustible",
-               sortable: true,
-               align: "center",
-            },
-            {
-               name: "precio",
-               label: "Precio",
-               field: "precio",
-               sortable: true,
-               align: "center",
-            },
-            {
-               name: "colorBanner",
-               label: "ColorBanner",
-               field: "colorBanner",
-               sortable: true,
-               align: "center",
-            },
-         ],
          rowsCoches: [],
+         garageError: false,
          rowsPersonas: [],
          columnsPersonas: [
             {
@@ -1318,7 +1217,6 @@ export default defineComponent({
          nuevaImagen: null,
          existPdf: null,
          fechaActual: new Date().getFullYear(),
-         filterCoches: "",
          filterPersonas: "",
          waitDialog: false,
          imagenesParaEliminar: [],
@@ -1335,8 +1233,8 @@ export default defineComponent({
             (val) =>
                (val && val.length > 0) ||
                "La descripción ayuda a mejorar las ventas",
-            (val) => val.length <= 150 || "Máximo 150 caracteres",
-            (val) => val.length >= 10 || "Minimo 10 caracteres",
+            (val) => (val || "").length <= 150 || "Máximo 150 caracteres",
+            (val) => (val || "").length >= 10 || "Minimo 10 caracteres",
          ];
       },
 
@@ -1350,17 +1248,9 @@ export default defineComponent({
       },
    },
    watch: {
-      // ✅ PDF sigue en base64
-      inputPdf: function (item) {
-         convertFileToBase64(item).then((result) => {
-            if (result) {
-               this.existPdf = result;
-            } else {
-               console.log("El pdf no se ha podido añadir");
-            }
-         });
+      inputPdf(item) {
+         if (item instanceof File) this.existPdf = item;
       },
-      // ✅ NUEVAS imágenes - usar archivo directamente
       nuevaImagen: function (archivo) {
          if (archivo) {
             this.procesarNuevaImagen(archivo);
@@ -1369,10 +1259,7 @@ export default defineComponent({
    },
 
    async mounted() {
-      this.waitDialog = true;
-      this.rowsCoches = await getAllData();
-      this.rowsPersonas = await getAllusers();
-      this.waitDialog = false;
+      await this.reloadData();
    },
 
    methods: {
@@ -1524,6 +1411,7 @@ export default defineComponent({
             (img) => img.imagenNum === imagen.imagenNum
          );
          if (index !== -1) {
+            if (imagen.esNueva) URL.revokeObjectURL(imagen.ruta);
             this.imagenesParaEliminar.push(
                this.imagenesArray.splice(index, 1)[0]
             );
@@ -1543,31 +1431,16 @@ export default defineComponent({
       },
 
       // ✅ Confirmación para eliminar coche
-      confirmDeleteCar() {
-         this.$q
-            .dialog({
-               title: "🚗 Eliminar coche",
-               message:
-                  "¿Estás seguro de que quieres eliminar este coche? Esta acción no se puede deshacer.",
-               ok: { push: true, color: "negative", label: "Eliminar" },
-               cancel: { push: true, color: "primary", label: "Cancelar" },
-               persistent: true,
-            })
-            .onOk(() => {
-               this.deleteCar();
-               this.$q.notify({
-                  type: "positive",
-                  message: "Coche eliminado correctamente",
-                  timeout: 2000,
-               });
-            })
-            .onCancel(() => {
-               this.$q.notify({
-                  type: "info",
-                  message: "Eliminación cancelada",
-                  timeout: 1500,
-               });
-            });
+      confirmDeleteCar(row) {
+         const id = row.id;
+         const car = [row.marca, row.modelo, row.matricula].filter(Boolean).join(" · ") || "este vehículo";
+         this.$q.dialog({
+            title: "Eliminar coche",
+            message: `¿Eliminar ${car} y sus archivos? Esta acción no se puede deshacer.`,
+            ok: { color: "negative", label: "Eliminar" },
+            cancel: { flat: true, label: "Cancelar" },
+            persistent: true,
+         }).onOk(() => this.deleteCar(id));
       },
 
       // ✅ Confirmación para eliminar imagen
@@ -1622,83 +1495,106 @@ export default defineComponent({
       // ✅ Recargar datos desde API
       async reloadData() {
          this.waitDialog = true;
-         this.rowsCoches = await getAllData();
-         this.rowsPersonas = await getAllusers();
-         this.waitDialog = false;
+         try {
+            const [cars, contacts] = await Promise.allSettled([getGarage(), getAllusers()]);
+            this.garageError = cars.status === "rejected";
+            this.rowsCoches = cars.value || [];
+            this.rowsPersonas = contacts.value || [];
+            if (contacts.status === "rejected") {
+               Notify.create({ type: "negative", message: "No se pudieron cargar los contactos." });
+            }
+         } finally {
+            this.waitDialog = false;
+         }
       },
 
-      async deleteCar() {
-         let respuesta = await deleteCar(this.datosCoches.id);
-
-         this.resetDataCar();
-         this.dialogCoches = false;
-         await this.reloadData();
+      async deleteCar(id) {
+         if (!id || this.waitDialog) return;
+         this.waitDialog = true;
+         try {
+            await deleteCar(id);
+            if (this.datosCoches.id === id) this.cancelInputCarDialog();
+            Notify.create({ type: "positive", message: "Coche eliminado correctamente." });
+            await this.reloadData();
+         } catch {
+            Notify.create({ type: "negative", message: "No se pudo eliminar el vehículo." });
+         } finally {
+            this.waitDialog = false;
+         }
       },
 
       deletePdf() {
+         this.inputPdf = null;
          this.existPdf = null;
       },
 
       resetDataCar() {
+         this.newCar = true;
          this.dialogCoches = true;
 
          this.datosCoches = {};
+         this.imagenesParaEliminar = [];
          this.imagenesArray = [];
          this.existPdf = null;
          this.inputPdf = null;
       },
 
       async aceptarCambios() {
-         const colorEs_En = colorsEs_En(this.datosCoches.colorBanner);
-         this.datosCoches.colorBanner = colorEs_En;
-         this.limpiarURLsTemporales();
-         this.mediaTable = {};
-         this.mediaTable = this.imagenesArray.reduce((result, item) => {
-            return Object.assign(result, {
-               id: item.id,
-               [item.imagenNum]: item.esNueva ? item.archivo : item.imagen,
-            });
-         }, this.mediaTable);
-         this.mediaTable.pdf = this.existPdf;
-         //this.mediaTable.id = this.datosCoches.id;
-         this.mediaTable.id = this.datosCoches.media_files;
+         if (this.procesandoFotos || this.waitDialog) return;
+         // Conservamos el formulario y sus vistas previas si falla la subida.
+         const coche = { ...this.datosCoches };
+         if (coche.colorBanner) coche.colorBanner = colorsEs_En(coche.colorBanner);
+         // Para un recorte confirmado basta con enviar su identificador privado.
+         this.mediaTable = { pdf: this.existPdf, escenas: {} };
+         for (const foto of this.imagenesArray) {
+            if (foto.aplicar && foto.recorte) {
+               // Cambiar el fondo de un recorte existente no sustituye el archivo.
+               if (!foto.guardada) this.mediaTable["recorte_" + foto.imagenNum] = foto.recorte.id;
+               if (!foto.guardada || foto.modificada) this.mediaTable.escenas[foto.imagenNum] = foto.escena;
+            } else if (foto.esNueva) {
+               this.mediaTable[foto.imagenNum] = foto.archivo;
+            }
+         }
          this.waitDialog = true;
          try {
-            if (!this.newCar) {
-               let res = await updateTables(
-                  this.datosCoches,
-                  this.mediaTable,
-                  this.imagenesParaEliminar
-               );
-               console.log(
-                  res
-                     ? "Datos subidos a la base"
-                     : "Error al subir datos en la base"
-               );
-               this.imagenesParaEliminar = [];
+            if (this.newCar) {
+               await insertCocheNuevo(coche, this.mediaTable, (creado) => {
+                  // Si falla la segunda petición, reintentar edita el mismo vehículo.
+                  this.datosCoches.id = creado.id;
+                  this.datosCoches.media_files = creado.media_files_id;
+                  this.newCar = false;
+               });
             } else {
-               await insertCocheNuevo(this.datosCoches, this.mediaTable);
+               await updateTables(coche, this.mediaTable, this.imagenesParaEliminar);
             }
-            this.newCar = false;
+            this.cancelInputCarDialog();
             await this.reloadData();
-         } catch (error) {
-            console.error("Error al guardar:", error);
+         } catch {
+            Notify.create({ type: "negative", message: "No se completó el guardado. Puedes reintentarlo sin procesar las fotos otra vez." });
          } finally {
-            this.dialogCoches = false;
-            this.datosCoches = {};
-            this.inputImagen = null;
             this.waitDialog = false;
          }
       },
 
       cancelInputCarDialog() {
+         this.limpiarURLsTemporales();
+         this.imagenesArray = [];
+         this.imagenesParaEliminar = [];
+         this.datosCoches = {};
+         this.inputImagen = null;
+         this.nuevaImagen = null;
+         this.inputPdf = null;
+         this.existPdf = null;
          this.newCar = false;
          this.dialogCoches = false;
       },
 
-      handleCarRowClick(evt, row) {
+      abrirEditar(row) {
+         this.newCar = false;
+         this.inputPdf = null;
+         this.datosCoches = {};
          this.dialogCoches = true;
-         console.log("Row clicked:", row);
+         this.imagenesParaEliminar = [];
          this.datosCoches.matricula = row.matricula;
          this.datosCoches.marca = row.marca;
          this.datosCoches.modelo = row.modelo;
@@ -1726,7 +1622,31 @@ export default defineComponent({
       // Necesitarás este método en tu sección 'methods'
       // En tu componente Vue/Quasar
 
+      // Los recortes son temporales hasta que el usuario guarda el vehículo.
+      actualizarFoto(foto, cambios) {
+         if (this.imagenesArray.includes(foto)) Object.assign(foto, cambios);
+      },
+
+      sustituirFoto(archivo) {
+         if (!archivo) return;
+         if (!archivo.type.startsWith("image/") || archivo.size > 5 * 1024 * 1024) {
+            Notify.create({ type: "negative", message: "Elige una imagen de hasta 5 MB." });
+            return;
+         }
+         const anterior = this.imagenParaCambiar;
+         const index = this.imagenesArray.indexOf(anterior);
+         if (index < 0) return;
+         if (anterior.esNueva) URL.revokeObjectURL(anterior.ruta);
+         const ruta = URL.createObjectURL(archivo);
+         // Nuevo objeto para no heredar el recorte ni la selección de la foto anterior.
+         this.imagenesArray[index] = {
+            imagenNum: anterior.imagenNum, imagen: ruta, ruta, archivo, esNueva: true,
+         };
+         this.anadirImagenDialog = false;
+      },
+
       modImg(item) {
+         this.inputImagen = null;
          this.imagenParaCambiar = item;
          this.anadirImagenDialog = true;
       },
@@ -1747,6 +1667,11 @@ export default defineComponent({
                   ruta: rutaCompleta, // ← URL correcta
                };
 
+               // La API privada distingue recortes de fotografías de interior sin procesar.
+               if (row.escenas?.[propertyName]) {
+                  const { recorte, ...escena } = row.escenas[propertyName];
+                  Object.assign(imgObj, { recorte: { id: recorte }, escena, aplicar: true, guardada: true });
+               }
                this.imagenesArray.push(imgObj);
             }
          }
@@ -1769,6 +1694,9 @@ export default defineComponent({
    },
 
    components: {
+      EstiloTienda,
+      RecorteFotos,
+      InventarioGaraje,
       InputUser,
       loginUser,
       Footer_Layout,

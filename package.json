@@ -1,8 +1,8 @@
 {
   "name": "quasar-project",
   "version": "0.0.1",
-  "description": "JTCARS",
-  "productName": "JTCARS",
+  "description": "Catálogo de vehículos",
+  "productName": "Catálogo de vehículos",
   "author": "sha3ky <sha3ky@gmail.com>",
   "private": true,
   "scripts": {

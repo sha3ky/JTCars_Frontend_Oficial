@@ -1,23 +1,11 @@
 import axios from "axios";
+import api from "./privateApi";
 import apiLink from "./apiLink";
 
-let allData;
-let link = apiLink;
-async function getAllData() {
-   try {
-      const response = await axios.get(`${link}api/getcoches`, {
-         headers: {
-            "Content-Type": "application/json",
-            // "ngrok-skip-browser-warning": "69420",
-         },
-      });
-
-      allData = response.data;
-      console.log("array data", allData);
-   } catch (error) {
-      console.error("Error fetching data:", error);
-   }
-   return allData;
+export async function getGarage() {
+   return (await api.get(`${apiLink}api/garaje/`)).data;
 }
 
-export default getAllData;
+export default async function getAllData(tienda) {
+   return (await axios.get(`${apiLink}api/getcoches`, { params: { tienda } })).data;
+}

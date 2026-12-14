@@ -97,12 +97,7 @@
          />
 
          <router-link to="/home" class="logo-wrapper" v-if="!isAuthenticated">
-            <q-img
-               height="70px"
-               width="108px"
-               class="logo-img"
-               src="/logo.png"
-            />
+            <q-icon name="directions_car" size="38px" color="white" aria-label="Inicio" />
          </router-link>
 
          <q-space></q-space>
