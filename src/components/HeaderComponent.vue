@@ -65,8 +65,8 @@
                      </router-link>
                   </template>
 
-                  <template v-if="isAuthenticated">
-                     <!-- Usamos la etiqueta <a> estándar con el enlace externo -->
+                  <!-- <template v-if="isAuthenticated">
+
                      <a
                         href="https://frontend-subastas.onrender.com/#/"
                         target="_blank"
@@ -81,7 +81,7 @@
                            </q-item-section>
                         </q-item>
                      </a>
-                  </template>
+                  </template> -->
 
                   <q-separator class="q-my-sm mobile-separator" />
                </q-list>
@@ -97,7 +97,12 @@
          />
 
          <router-link to="/home" class="logo-wrapper" v-if="!isAuthenticated">
-            <q-icon name="directions_car" size="38px" color="white" aria-label="Inicio" />
+            <q-icon
+               name="directions_car"
+               size="38px"
+               color="white"
+               aria-label="Inicio"
+            />
          </router-link>
 
          <q-space></q-space>
@@ -148,7 +153,7 @@
                      />
                   </router-link>
                </template>
-               <template v-if="isAuthenticated">
+               <!-- <template v-if="isAuthenticated">
                   <a
                      href="https://frontend-subastas.onrender.com/#/"
                      target="_blank"
@@ -162,7 +167,7 @@
                         class="nav-btn nav-btn--options"
                      />
                   </a>
-               </template>
+               </template> -->
             </div>
          </template>
 
