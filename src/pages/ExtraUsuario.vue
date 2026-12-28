@@ -47,7 +47,8 @@
                   </q-list>
                </q-menu>
             </q-btn>
-            <q-icon name="directions_car" size="38px" color="white" />
+            <!-- Marca de texto para la cabecera. -->
+            <strong class="text-white text-h6">tu_Logo</strong>
             <q-separator
                vertical
                inset

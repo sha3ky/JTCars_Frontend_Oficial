@@ -6,7 +6,8 @@
          <q-btn outline no-caps label="Reintentar" icon="refresh" @click="$emit('reintentar')" />
       </div>
       <div v-else-if="!coches.length" class="empty welcome">
-         <div class="garage-icon"><q-icon name="directions_car" size="56px" /></div>
+         <!-- La marca sustituye al icono cuando aún no hay imagen. -->
+         <div class="garage-icon">tu_Logo</div>
          <p>Tu garaje está vacío</p>
          <span>Añade tu primer coche con sus fotos, precio y características.</span>
          <q-btn class="gold" no-caps unelevated icon="add" label="Añadir mi primer coche"
@@ -54,7 +55,7 @@
             <q-td :props="props">
                <div class="vehicle">
                   <q-img v-if="props.row.photo" :src="props.row.photo" class="thumb" fit="contain" />
-                  <div v-else class="thumb fallback"><q-icon name="directions_car" size="26px" /></div>
+                  <div v-else class="thumb fallback">tu_Logo</div>
                   <div><strong>{{ props.row.title }}</strong><small>{{ props.row.matricula || 'Sin matrícula' }}</small></div>
                </div>
             </q-td>
@@ -72,7 +73,7 @@
                <button type="button" class="quick-edit" :aria-label="'Editar ' + row.title"
                        @click="$emit('editar', row)">
                   <q-img v-if="row.photo" :src="row.photo" fit="contain" class="thumb" />
-                  <span v-else class="thumb fallback"><q-icon name="directions_car" size="28px" /></span>
+                  <span v-else class="thumb fallback">tu_Logo</span>
                   <span class="summary">
                      <strong>{{ row.title }}</strong>
                      <small>{{ row.matricula || 'Sin matrícula' }}</small>
@@ -194,7 +195,7 @@ watch(() => filtered.value.length, count => {
 .vehicle strong { white-space: normal; overflow-wrap: anywhere; }
 small { display: block; font-size: 12px; letter-spacing: 1px; margin-top: 4px; color: #abbac9; }
 .car { overflow: hidden; border-radius: 14px; background: #182431; border: 1px solid #334456; }
-.fallback { display: flex; align-items: center; justify-content: center; flex-direction: column; color: #bcc9d5; }
+.fallback { font-size: 13px; display: flex; align-items: center; justify-content: center; flex-direction: column; color: #bcc9d5; }
 .details { padding: 16px; }
 .heading { justify-content: space-between; flex-wrap: wrap; font-size: 18px; gap: 6px; overflow-wrap: anywhere; }
 .price { color: #f5d986; font-weight: 600; white-space: nowrap; }

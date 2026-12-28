@@ -154,7 +154,9 @@
                            :style="{ '--delay': `${i * 0.08}s` }"
                         >
                            <div class="kpi-card__icon">
-                              <q-icon :name="kpi.icon" size="20px" />
+                              <!-- Solo la tarjeta de coches utiliza una marca de texto. -->
+                              <small v-if="kpi.logo">{{ kpi.logo }}</small>
+                              <q-icon v-else :name="kpi.icon" size="20px" />
                            </div>
                            <div class="kpi-card__body">
                               <div class="kpi-card__label">
@@ -800,6 +802,7 @@
    box-shadow: 0 10px 24px rgba(212, 175, 55, 0.2);
 }
 
+.kpi-card__icon:has(small) { width: auto; padding: 0 6px; }
 .kpi-card__icon {
    display: flex;
    align-items: center;
@@ -1256,7 +1259,7 @@ export default defineComponent({
             {
                label: "Coches publicados",
                value: this.cochesMasVistos.length,
-               icon: "directions_car",
+               logo: "tu_Logo",
                trend: "up",
                delta: "+3",
             },

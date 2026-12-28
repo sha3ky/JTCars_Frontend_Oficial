@@ -43,7 +43,7 @@
                      <router-link to="/admin">
                         <q-item clickable v-ripple class="menu-item">
                            <q-item-section avatar>
-                              <q-icon name="directions_car" class="menu-icon" />
+                              <small aria-hidden="true">tu_Logo</small>
                            </q-item-section>
                            <q-item-section>
                               <span class="menu-text">Garaje</span>
@@ -97,12 +97,8 @@
          />
 
          <router-link to="/home" class="logo-wrapper" v-if="!isAuthenticated">
-            <q-icon
-               name="directions_car"
-               size="38px"
-               color="white"
-               aria-label="Inicio"
-            />
+            <!-- El enlace conserva su destino aunque la marca sea texto. -->
+            <strong class="text-white text-h6" aria-label="Inicio">tu_Logo</strong>
          </router-link>
 
          <q-space></q-space>
@@ -135,10 +131,12 @@
                      <q-btn
                         unelevated
                         no-caps
-                        icon="directions_car"
-                        label="Garaje"
                         class="nav-btn nav-btn--garage"
-                     />
+                     >
+                        <!-- La marca acompaña a la acción sin cambiar su nombre. -->
+                        <small aria-hidden="true" class="q-mr-sm">tu_Logo</small>
+                        Garaje
+                     </q-btn>
                   </router-link>
                </template>
 
@@ -293,6 +291,7 @@ export default defineComponent({
    LOGO
    ============================================================ */
 .logo-wrapper {
+   text-decoration: none;
    display: inline-flex;
    align-items: center;
    margin-left: 5%;

@@ -33,11 +33,13 @@
                      <q-btn
                         unelevated
                         no-caps
-                        icon="directions_car"
-                        label="Ver catálogo"
                         class="hero-cta hero-cta--primary"
                         @click="scrollToCars"
-                     />
+                     >
+                        <!-- La marca acompaña a la acción sin cambiar su nombre. -->
+                        <small aria-hidden="true" class="q-mr-sm">tu_Logo</small>
+                        Ver catálogo
+                     </q-btn>
                      <!--  <q-btn
                         outline
                         no-caps
