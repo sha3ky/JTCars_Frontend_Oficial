@@ -74,9 +74,6 @@ module.exports = configure(function (ctx) {
       // vitePlugins: [
       //   [ 'package-name', { ..options.. } ]
       // ]
-      env: {
-        VITE_GA_ID: ctx.dev ? process.env.VITE_GA_ID : process.env.VITE_GA_ID,
-      },
     },
 
     // Full list of options: https://v2.quasar.dev/quasar-cli-vite/quasar-config-js#devServer

@@ -1,48 +1,88 @@
 import { boot } from "quasar/wrappers";
+import { ref } from "vue";
 
-export default boot((/* { app, router, store } */) => {
-   console.log("🎯 Boot analytics EJECUTÁNDOSE...");
+// Vite incorpora el identificador público al compilar. En desarrollo no enviamos tráfico.
+const id = import.meta.env.VITE_GA_ID?.trim();
+const disponible = process.env.PROD && /^G-[A-Z0-9]+$/.test(id);
+const clave = "jtcars.analitica.v1";
+const duracion = 180 * 24 * 60 * 60;
+export const mostrarCookies = ref(false);
+export const decision = ref(null);
+let iniciada = false;
 
-   // ✅ Forma correcta de acceder a variables de entorno en Quasar
-   const gaId = process.env.VITE_GA_ID;
-
-   console.log("🔍 VITE_GA_ID:", gaId);
-   console.log("🔍 Tipo de dato:", typeof gaId);
-   console.log("🔍 Longitud:", gaId ? gaId.length : 0);
-
-   // Verificar si estamos en el cliente (navegador)
-   if (typeof window === "undefined") {
-      console.log("📦 Entorno de build (Node.js), omitiendo GA");
-      return;
+function leerDecision() {
+   try {
+      const dato = JSON.parse(localStorage.getItem(clave));
+      if (dato?.hasta > Date.now() && typeof dato.acepta === "boolean") return dato.acepta;
+   } catch {
+      // Si el navegador bloquea el almacenamiento, pedimos permiso de nuevo.
    }
+   return null;
+}
 
-   if (gaId && gaId !== "undefined" && gaId.length > 10) {
-      console.log("🚀 INICIALIZANDO Google Analytics... ID:", gaId);
-
-      // Verificar si ya está cargado
-      if (window.dataLayer && typeof window.gtag === "function") {
-         console.log("✅ Google Analytics YA estaba inicializado");
-         return;
-      }
-
-      // Cargar Google Analytics
-      const scriptGtag = document.createElement("script");
-      scriptGtag.async = true;
-      scriptGtag.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
-
-      const scriptConfig = document.createElement("script");
-      scriptConfig.innerHTML = `
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', '${gaId}');
-    `;
-
-      document.head.appendChild(scriptGtag);
-      document.head.appendChild(scriptConfig);
-
-      console.log("✅ Google Analytics CONFIGURADO correctamente");
-   } else {
-      console.warn("❌ Google Analytics NO configurado - ID inválido:", gaId);
+function borrarCookies() {
+   // Solo eliminamos las dos cookies de esta propiedad en el host de JT Cars.
+   for (const nombre of ["_ga", "_ga_" + id.slice(2)]) {
+      document.cookie = nombre + "=; Max-Age=0; Path=/";
    }
+}
+
+function aplicar() {
+   const activa = mostrarCookies.value && decision.value === true;
+   window["ga-disable-" + id] = !activa;
+   if (!activa || iniciada) return;
+
+   // Solo tras aceptar se descarga Google y se registra la primera visita.
+   iniciada = true;
+   window.dataLayer = window.dataLayer || [];
+   window.gtag = function () { window.dataLayer.push(arguments); };
+   window.gtag("consent", "default", {
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+   });
+   window.gtag("js", new Date());
+   window.gtag("config", id, {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      // Evitamos compartir identificadores con otras aplicaciones del dominio.
+      cookie_domain: "none",
+      cookie_expires: duracion,
+      cookie_update: false,
+      page_location: location.origin + location.pathname,
+   });
+   const script = document.createElement("script");
+   script.async = true;
+   script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+   document.head.appendChild(script);
+}
+
+export function elegir(acepta) {
+   decision.value = acepta;
+   try {
+      localStorage.setItem(clave, JSON.stringify({ acepta, hasta: Date.now() + duracion * 1000 }));
+   } catch {
+      // La decisión seguirá vigente en memoria durante esta visita.
+   }
+   aplicar();
+   if (!acepta) borrarCookies();
+}
+
+export default boot(({ router }) => {
+   if (!disponible || typeof window === "undefined") return;
+   decision.value = leerDecision();
+   router.afterEach((ruta, anterior, fallo) => {
+      if (fallo) return;
+      // El garaje y las demás pantallas privadas quedan fuera de la medición.
+      mostrarCookies.value = ["/home", "/contacto"].includes(ruta.path);
+      aplicar();
+   });
+   // Respetamos también la retirada del permiso desde otra pestaña.
+   window.addEventListener("storage", (evento) => {
+      if (evento.key !== clave && evento.key !== null) return;
+      decision.value = leerDecision();
+      aplicar();
+      if (!decision.value) borrarCookies();
+   });
 });

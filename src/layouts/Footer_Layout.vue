@@ -23,6 +23,7 @@
                <span class="footer-year">{{ currentYear }}</span>
             </span>
          </div>
+         <ConsentimientoCookies />
       </div>
 
       <!-- ✅ USAR EL MIXIN EN VEZ DEL STORE DIRECTAMENTE -->
@@ -33,6 +34,7 @@
 </template>
 
 <script>
+import ConsentimientoCookies from "../components/ConsentimientoCookies.vue";
 import FloatingChatButtons from "../components/FloatingChatButtons.vue";
 import { authMixin } from "../mixins/authMixin";
 
@@ -40,6 +42,7 @@ export default {
    mixins: [authMixin],
    components: {
       FloatingChatButtons,
+      ConsentimientoCookies,
    },
    computed: {
       currentYear() {
