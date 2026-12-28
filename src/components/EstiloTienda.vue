@@ -11,6 +11,10 @@
          <p v-if="archivo">Al guardar se sustituirá la foto del local y se usará como fondo.</p>
          <h3>Nombre comercial</h3>
          <p>{{ config.nombre || "Pendiente de asignación por el administrador." }}</p>
+         <!-- La frase se publica en la portada, sin modificar las fotografías. -->
+         <q-input v-model="config.frase_personal" label="Frase personal (opcional)" dark outlined
+                  autogrow maxlength="255" counter class="q-mb-md"
+                  hint="Se muestra bajo el nombre en la portada. Déjala vacía para usar el texto original." />
          <div class="row q-col-gutter-sm">
             <q-input class="col-5" v-model="config.color" type="color" label="Color" dark outlined />
             <q-select class="col-7" v-model="config.fuente" label="Fuente" dark outlined
@@ -25,6 +29,8 @@
             <strong v-if="config.nombre && (localUrl || config.fondo !== 'transparente')"
                     :style="{ color: config.color, fontFamily: config.fuente }">{{ config.nombre }}</strong>
          </div>
+         <p v-if="config.frase_personal?.trim()" class="text-center frase"
+            :style="{ color: config.color, fontFamily: config.fuente }">{{ config.frase_personal }}</p>
          <p>El fondo, el color y la fuente se pueden cambiar sin gastar créditos.</p>
          <q-btn type="submit" :loading="guardando" label="Guardar estilo" color="primary" no-caps />
          <q-btn :to="{ name: 'principal-coches', query: { tienda: config.slug } }"
@@ -74,16 +80,17 @@ onMounted(async () => {
 async function guardar() {
    guardando.value = true;
    try {
-      const { color, fuente, fondo } = config.value;
+      const { color, fuente, fondo, frase_personal = "" } = config.value;
       if (archivo.value) {
          const form = new FormData();
          form.append("local", archivo.value);
          form.append("color", color);
          form.append("fuente", fuente);
+         form.append("frase_personal", frase_personal);
          config.value = (await api.post(`${apiLink}api/escaparate/local/`, form)).data;
          archivo.value = null;
       } else {
-         config.value = (await api.patch(url, { color, fuente, fondo })).data;
+         config.value = (await api.patch(url, { color, fuente, fondo, frase_personal })).data;
       }
       version.value++;
       $q.notify({ type: "positive", message: "Estilo guardado." });
@@ -99,6 +106,7 @@ async function guardar() {
 .estilo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
 h3 { font: 23px Georgia, serif; color: #efd184; margin: 16px 0; }
 p { color: #bac9d7; margin: 14px 0; }
+.frase { overflow-wrap: anywhere; }
 .muestra { container-type: inline-size; position: relative; overflow: hidden; border-radius: 10px; }
 .muestra img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
 .muestra strong { position: absolute; top: 9%; width: 100%; text-align: center; font-size: 5.7cqw; text-shadow: 0 2px 6px #000; overflow-wrap: anywhere; }

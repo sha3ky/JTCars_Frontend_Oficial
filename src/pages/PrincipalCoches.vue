@@ -13,50 +13,49 @@
               HERO CINEMATOGRÁFICO
               ============================================================ -->
          <section class="hero-container">
-            <q-img src="/backPrincipal.jpg" class="hero-image" alt="Concesionario">
-               <!-- Overlay degradado -->
-               <div class="hero-overlay absolute-full"></div>
-
-               <!-- Contenido central -->
-               <div class="absolute-full flex flex-center text-white">
-                  <div class="text-center hero-text">
-                     <div class="hero-badge q-mb-md">
-                        <q-icon name="star" size="14px" />
-                        <span>Concesionario Premium</span>
-                     </div>
-                     <h1 class="hero-title">
-                        Bienvenido a
-                        <NombreTienda />
-                     </h1>
-                     <p class="hero-subtitle">Tu concesionario de confianza</p>
-                     <div class="hero-actions q-mt-lg">
-                        <q-btn
-                           unelevated
-                           no-caps
-                           icon="directions_car"
-                           label="Ver catálogo"
-                           class="hero-cta hero-cta--primary"
-                           @click="scrollToCars"
-                        />
-                        <!--  <q-btn
-                           outline
-                           no-caps
-                           icon="contact_mail"
-                           label="Contactar"
-                           class="hero-cta hero-cta--ghost"
-                           to="/contacto"
-                        /> -->
-                     </div>
+            <!-- La imagen cubre la altura que necesiten el nombre y la frase en móvil. -->
+            <q-img src="/backPrincipal.jpg" class="hero-image absolute-full" alt="Concesionario" />
+            <div class="hero-overlay absolute-full"></div>
+            <div class="hero-content flex flex-center text-white">
+               <div class="text-center hero-text">
+                  <div class="hero-badge q-mb-md">
+                     <q-icon name="star" size="14px" />
+                     <span>Concesionario Premium</span>
+                  </div>
+                  <!-- Sin frase personalizada conservamos el subtítulo original. -->
+                  <NombreTienda v-slot="{ nombre, frase, estilo }">
+                     <h1 class="hero-title">Bienvenido a <span :style="estilo">{{ nombre }}</span></h1>
+                     <p class="hero-subtitle" :style="frase ? estilo : null">
+                        {{ frase || "Tu concesionario de confianza" }}
+                     </p>
+                  </NombreTienda>
+                  <div class="hero-actions q-mt-lg">
+                     <q-btn
+                        unelevated
+                        no-caps
+                        icon="directions_car"
+                        label="Ver catálogo"
+                        class="hero-cta hero-cta--primary"
+                        @click="scrollToCars"
+                     />
+                     <!--  <q-btn
+                        outline
+                        no-caps
+                        icon="contact_mail"
+                        label="Contactar"
+                        class="hero-cta hero-cta--ghost"
+                        to="/contacto"
+                     /> -->
                   </div>
                </div>
+            </div>
 
-               <!-- Indicador scroll -->
-               <div
-                  class="scroll-indicator absolute-bottom text-center q-pb-md"
-               >
-                  <q-icon name="keyboard_arrow_down" size="28px" />
-               </div>
-            </q-img>
+            <!-- Indicador scroll -->
+            <div
+               class="scroll-indicator absolute-bottom text-center q-pb-md"
+            >
+               <q-icon name="keyboard_arrow_down" size="28px" />
+            </div>
          </section>
 
          <!-- ============================================================
@@ -273,12 +272,16 @@
 .hero-container {
    position: relative;
    overflow: hidden;
-   height: 500px;
+}
+
+.hero-content {
+   min-height: 500px;
+   padding: 60px 16px;
 }
 
 .hero-image {
    width: 100%;
-   height: 500px !important;
+   height: 100%;
    animation: subtleZoom 24s ease-in-out infinite;
    transform-origin: center;
 }
@@ -303,7 +306,8 @@
    position: relative;
    z-index: 2;
    padding: 0 20px;
-   max-width: 900px;
+   max-width: min(100%, 900px);
+   overflow-wrap: anywhere;
    animation: fadeUp 1s ease-out;
 }
 
@@ -869,9 +873,8 @@
    RESPONSIVE
    ============================================================ */
 @media (max-width: 599px) {
-   .hero-container,
-   .hero-image {
-      height: 420px !important;
+   .hero-content {
+      min-height: 420px;
    }
 
    .hero-actions {
