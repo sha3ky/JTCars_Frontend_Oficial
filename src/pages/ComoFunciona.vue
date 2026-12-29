@@ -70,7 +70,7 @@ import FooterLayout from "src/layouts/Footer_Layout.vue";
 import LoginUser from "src/components/loginUser.vue";
 
 // El vídeo se abre en YouTube solo cuando el visitante pulsa el botón.
-const youtube = "https://youtu.be/kRv-_7x4eC0";
+const youtube = "https://youtu.be/fouMEh4SHoI";
 const acceso = ref(false);
 const tarifas = ref(null);
 const router = useRouter();
