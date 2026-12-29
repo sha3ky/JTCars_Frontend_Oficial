@@ -75,7 +75,7 @@ export default boot(({ router }) => {
    router.afterEach((ruta, anterior, fallo) => {
       if (fallo) return;
       // El garaje y las demás pantallas privadas quedan fuera de la medición.
-      mostrarCookies.value = ["/home", "/contacto"].includes(ruta.path);
+      mostrarCookies.value = ["/home", "/como-funciona", "/contacto"].includes(ruta.path);
       aplicar();
    });
    // Respetamos también la retirada del permiso desde otra pestaña.

@@ -13,7 +13,7 @@
             dense
             icon="menu"
             class="q-mr-sm menu-btn"
-            v-if="$q.screen.width < 899"
+            v-if="menuCompacto"
          >
             <q-menu
                transition-show="flip-right"
@@ -29,6 +29,13 @@
                         <q-item-section>Inicio</q-item-section>
                      </q-item>
                   </router-link>
+
+                  <q-item clickable v-close-popup to="/como-funciona" class="menu-item">
+                     <q-item-section avatar>
+                        <q-icon name="play_circle_outline" class="menu-icon" />
+                     </q-item-section>
+                     <q-item-section>Cómo funciona</q-item-section>
+                  </q-item>
 
                   <router-link to="/contacto">
                      <q-item clickable v-ripple class="menu-item">
@@ -104,7 +111,7 @@
          <q-space></q-space>
 
          <!-- NAVEGACIÓN DESKTOP -->
-         <template v-if="$q.screen.width > 899">
+         <template v-if="!menuCompacto">
             <div class="row items-center q-gutter-md nav-desktop">
                <router-link to="/home" class="nav-link">
                   <q-btn
@@ -115,6 +122,9 @@
                      class="nav-btn nav-btn--home"
                   />
                </router-link>
+
+               <q-btn to="/como-funciona" unelevated no-caps icon="play_circle_outline"
+                      label="Cómo funciona" class="nav-btn" />
 
                <router-link to="/contacto" class="nav-link">
                   <q-btn
@@ -233,6 +243,12 @@ export default defineComponent({
       usuarioLogineado: {
          type: String,
          default: "",
+      },
+   },
+   // Con la sesión iniciada reservamos espacio para el garaje, opciones y usuario.
+   computed: {
+      menuCompacto() {
+         return this.$q.screen.width < (this.isAuthenticated ? 1150 : 900);
       },
    },
    emits: ["login", "logout"],

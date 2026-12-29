@@ -87,6 +87,12 @@ const routes = [
       name: "principal-coches",
       component: PrincipalCoches,
    },
+   // La presentación y las tarifas se pueden consultar sin iniciar sesión.
+   {
+      path: "/como-funciona",
+      name: "como-funciona",
+      component: () => import("src/pages/ComoFunciona.vue"),
+   },
    {
       path: "/contacto",
       name: "contacto-page",
